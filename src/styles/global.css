@@ -50,13 +50,9 @@ button { cursor: pointer; }
 .menu-toggle { background: transparent; border: 0; display: none; padding: .5rem 0 .5rem .5rem; }
 .menu-toggle span { background: currentColor; display: block; height: 1px; margin: 5px 0; width: 22px; }
 
-.hero { background: #11100f; color: var(--light); isolation: isolate; min-height: min(46rem, 82vh); overflow: hidden; padding: clamp(9rem, 18vw, 13rem) clamp(1.25rem, 10vw, 12.5rem) 4rem; position: relative; }
-.hero::before { background: radial-gradient(circle at 61% 47%, rgba(116, 143, 89, .8), transparent 20%), radial-gradient(circle at 80% 16%, rgba(207, 153, 78, .18), transparent 24%), linear-gradient(105deg, transparent 38%, rgba(102, 131, 77, .26)); content: ""; inset: 0; position: absolute; z-index: -3; }
-.hero::after { background-image: linear-gradient(rgba(255,255,255,.065) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.065) 1px, transparent 1px); background-size: 90px 90px; content: ""; inset: 0; mask-image: linear-gradient(90deg, transparent, #000 35%, #000 75%, transparent); opacity: .28; position: absolute; z-index: -2; }
-.hero-noise { background-image: radial-gradient(rgba(255,255,255,.18) .55px, transparent .8px); background-size: 5px 5px; inset: 0; mix-blend-mode: soft-light; opacity: .35; pointer-events: none; position: absolute; z-index: -1; }
-.hero-orbit { border: 1px solid rgba(232, 224, 193, .28); border-radius: 50%; position: absolute; }
-.hero-orbit-one { height: 38rem; right: -8rem; top: 10%; transform: rotate(-22deg); width: 22rem; }
-.hero-orbit-two { border-color: rgba(207,153,78,.45); height: 25rem; right: 10%; top: 33%; transform: rotate(63deg); width: 12rem; }
+.hero { background: #071218; color: var(--light); isolation: isolate; min-height: min(46rem, 82vh); overflow: hidden; padding: clamp(9rem, 18vw, 13rem) clamp(1.25rem, 10vw, 12.5rem) 4rem; position: relative; }
+.hero::before { background: linear-gradient(90deg, rgba(3, 10, 13, .86) 0%, rgba(3, 10, 13, .69) 46%, rgba(3, 10, 13, .35) 100%), linear-gradient(0deg, rgba(2, 8, 12, .42), rgba(2, 8, 12, .12)), url('/hero.jpg') center 46% / cover no-repeat; content: ""; inset: 0; position: absolute; z-index: -2; }
+.hero::after { background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .16)); content: ""; inset: 0; pointer-events: none; position: absolute; z-index: -1; }
 .hero-content { max-width: 52rem; position: relative; }
 .eyebrow, .sidebar-kicker { color: var(--amber); font: 700 .68rem/1.2 var(--display); letter-spacing: .2em; margin: 0 0 1rem; text-transform: uppercase; }
 .hero h1 { font: 800 clamp(3.7rem, 9vw, 8.6rem)/.88 var(--display); letter-spacing: -.075em; margin: 0; max-width: 9ch; }
@@ -186,7 +182,6 @@ button { cursor: pointer; }
   .site-nav > a, .nav-search { font-size: 1rem; }
   .hero { min-height: 39rem; padding: 10rem 1.4rem 4rem; }
   .hero h1 { font-size: clamp(3rem, 14vw, 4.25rem); }
-  .hero-orbit-one { right: -12rem; }
   .home-content, .page-intro, .archive-list, .tag-post-list, .about-grid, .all-tags { padding-left: 1.25rem; padding-right: 1.25rem; }
   .home-content { padding-top: 4.5rem; }
   .home-grid, .about-grid { display: block; }
