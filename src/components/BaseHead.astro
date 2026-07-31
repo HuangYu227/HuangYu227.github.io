@@ -1,0 +1,31 @@
+---
+import { siteConfig } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalURL?: URL;
+}
+
+const {
+  title = siteConfig.title,
+  description = siteConfig.description,
+  canonicalURL,
+} = Astro.props;
+const fullTitle = title === siteConfig.title ? title : `${title} · ${siteConfig.title}`;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content={description} />
+<meta name="theme-color" content="#11100f" />
+<link rel="canonical" href={canonicalURL ?? new URL(Astro.url.pathname, siteConfig.url)} />
+<title>{fullTitle}</title>
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={siteConfig.title} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalURL ?? new URL(Astro.url.pathname, siteConfig.url)} />
+<meta property="og:image" content={new URL('/og.png', siteConfig.url)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={new URL('/og.png', siteConfig.url)} />

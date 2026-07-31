@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+---
+
+<BaseLayout title="关于" description={`关于 ${siteConfig.name} 与这个博客。`}>
+  <section class="page-intro">
+    <p class="eyebrow">ABOUT</p>
+    <h1>关于这个角落</h1>
+    <p>这里不是一个标准答案库，而是把学习过程完整留下来的地方。</p>
+  </section>
+  <section class="about-grid">
+    <div class="about-statement">
+      <p class="statement-large">我想用持续书写，对抗遗忘，也和未来的自己保持对话。</p>
+      <p>{siteConfig.profile.bio}</p>
+    </div>
+    <div class="about-details">
+      <div><span>作者</span><strong>{siteConfig.name}</strong></div>
+      <div><span>位置</span><strong>{siteConfig.profile.location}</strong></div>
+      <div><span>主题</span><strong>技术 · 阅读 · 思考</strong></div>
+      <div><span>联系</span>{siteConfig.socials.map((social) => <a href={social.href} target="_blank" rel="noreferrer">{social.label} ↗</a>)}</div>
+    </div>
+  </section>
+</BaseLayout>

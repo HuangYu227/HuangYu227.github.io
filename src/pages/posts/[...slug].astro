@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import { getPublishedPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const posts = await getPublishedPosts();
+const index = posts.findIndex((item) => item.id === post.id);
+const newerPost = posts[index - 1];
+const olderPost = posts[index + 1];
+---
+
+<PostLayout post={post} headings={headings}>
+  <Content />
+  <nav class="post-pagination" aria-label="文章导航">
+    {newerPost ? <a href={`/posts/${newerPost.id}/`}><span>更新的文章</span>{newerPost.data.title}</a> : <span></span>}
+    {olderPost ? <a href={`/posts/${olderPost.id}/`}><span>更早的文章</span>{olderPost.data.title}</a> : <span></span>}
+  </nav>
+</PostLayout>

@@ -1,0 +1,27 @@
+---
+import { siteConfig } from '../config/site';
+---
+
+<header class="site-header" data-site-header>
+  <a class="brand" href="/" aria-label={`${siteConfig.title} 首页`}>
+    <span class="brand-mark">HY</span>
+    <span>{siteConfig.name}</span>
+  </a>
+  <button class="menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" data-menu-toggle>
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" aria-label="主导航" data-site-nav>
+    {siteConfig.navigation.map((item) => <a href={item.href}>{item.label}</a>)}
+    <button type="button" class="nav-search" data-search-open aria-label="搜索文章">搜索 <span>⌘K</span></button>
+  </nav>
+</header>
+
+<script is:inline>
+  const toggle = document.querySelector('[data-menu-toggle]');
+  const nav = document.querySelector('[data-site-nav]');
+  toggle?.addEventListener('click', () => {
+    const open = nav?.classList.toggle('is-open') ?? false;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+  });
+</script>

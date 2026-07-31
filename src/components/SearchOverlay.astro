@@ -1,0 +1,91 @@
+<dialog class="search-dialog" data-search-dialog aria-label="搜索文章">
+  <div class="search-panel">
+    <div class="search-bar">
+      <label for="site-search" class="sr-only">搜索文章</label>
+      <input id="site-search" type="search" placeholder="搜索标题、摘要或标签" autocomplete="off" data-search-input />
+      <button type="button" class="icon-button" data-search-close aria-label="关闭搜索">×</button>
+    </div>
+    <p class="search-hint" data-search-hint>输入关键词开始搜索</p>
+    <ul class="search-results" data-search-results></ul>
+  </div>
+</dialog>
+
+<script>
+  import Fuse from 'fuse.js';
+
+  type SearchEntry = {
+    title: string;
+    description: string;
+    tags: string[];
+    url: string;
+    date: string;
+  };
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search-dialog]');
+  const openButton = document.querySelector<HTMLButtonElement>('[data-search-open]');
+  const closeButton = document.querySelector<HTMLButtonElement>('[data-search-close]');
+  const input = document.querySelector<HTMLInputElement>('[data-search-input]');
+  const resultList = document.querySelector<HTMLUListElement>('[data-search-results]');
+  const hint = document.querySelector<HTMLElement>('[data-search-hint]');
+  let fuse: Fuse<SearchEntry> | undefined;
+
+  async function loadIndex() {
+    if (fuse) return;
+    const response = await fetch('/search.json');
+    const entries: SearchEntry[] = await response.json();
+    fuse = new Fuse(entries, { keys: ['title', 'description', 'tags'], threshold: 0.34 });
+  }
+
+  function renderResults(entries: SearchEntry[]) {
+    if (!resultList || !hint) return;
+    resultList.replaceChildren();
+    if (!entries.length) {
+      hint.textContent = '没有找到相关文章。';
+      return;
+    }
+    hint.textContent = `找到 ${entries.length} 篇文章`;
+    entries.forEach((entry) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = entry.url;
+      const title = document.createElement('strong');
+      title.textContent = entry.title;
+      const description = document.createElement('span');
+      description.textContent = entry.description;
+      const tags = document.createElement('small');
+      tags.textContent = entry.tags.join(' · ');
+      link.append(title, description, tags);
+      item.append(link);
+      resultList.append(item);
+    });
+  }
+
+  async function openSearch() {
+    if (!dialog || !input) return;
+    dialog.showModal();
+    await loadIndex();
+    input.focus();
+  }
+
+  openButton?.addEventListener('click', () => void openSearch());
+  closeButton?.addEventListener('click', () => dialog?.close());
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      void openSearch();
+    }
+  });
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  input?.addEventListener('input', () => {
+    const query = input.value.trim();
+    if (!hint || !resultList) return;
+    if (!query) {
+      resultList.replaceChildren();
+      hint.textContent = '输入关键词开始搜索';
+      return;
+    }
+    renderResults(fuse?.search(query).map((result) => result.item) ?? []);
+  });
+</script>

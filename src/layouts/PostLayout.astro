@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { formatDate } from '../lib/posts';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const { post, headings } = Astro.props;
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article class="article-shell">
+    <header class="article-header">
+      <div class="article-header-inner">
+        <div class="post-card-meta">
+          <time datetime={post.data.publishedAt.toISOString()}>{formatDate(post.data.publishedAt)}</time>
+          {post.data.tags.map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>)}
+        </div>
+        <h1>{post.data.title}</h1>
+        <p>{post.data.description}</p>
+      </div>
+    </header>
+    <div class="article-layout">
+      <div class="prose"><slot /></div>
+      {headings.length > 1 && (
+        <aside class="table-of-contents">
+          <p>目录</p>
+          <ol>
+            {headings.filter((heading) => heading.depth <= 3).map((heading) => (
+              <li class={`depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>
+            ))}
+          </ol>
+        </aside>
+      )}
+    </div>
+  </article>
+</BaseLayout>
