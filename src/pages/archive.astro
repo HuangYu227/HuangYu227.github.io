@@ -1,37 +1,57 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatDate, getPublishedPosts } from '../lib/posts';
+import Hero from '../components/Hero.astro';
+import { formatArchiveDate, getPublishedPosts, getReadingTime, type BlogPost } from '../lib/posts';
+import { siteConfig } from '../config/site';
 
 const posts = await getPublishedPosts();
-const groups = Object.entries(
-  posts.reduce<Record<string, typeof posts>>((accumulator, post) => {
+const groupedByYear = posts.reduce<Record<string, Record<string, BlogPost[]>>>((accumulator, post) => {
     const year = String(post.data.publishedAt.getFullYear());
-    accumulator[year] ??= [];
-    accumulator[year].push(post);
+    const month = String(post.data.publishedAt.getMonth());
+    accumulator[year] ??= {};
+    accumulator[year][month] ??= [];
+    accumulator[year][month].push(post);
     return accumulator;
-  }, {}),
-).sort(([a], [b]) => Number(b) - Number(a));
+  }, {});
+const archiveGroups = Object.entries(groupedByYear)
+  .sort(([left], [right]) => Number(right) - Number(left))
+  .map(([year, months]) => ({
+    year,
+    count: Object.values(months).flat().length,
+    months: Object.entries(months)
+      .sort(([left], [right]) => Number(right) - Number(left))
+      .map(([month, monthPosts]) => ({
+        name: new Intl.DateTimeFormat('en-US', { month: 'long' }).format(new Date(Number(year), Number(month), 1)),
+        count: monthPosts.length,
+        posts: monthPosts,
+      })),
+  }));
 ---
 
-<BaseLayout title="归档" description="按时间浏览所有文章。">
-  <section class="page-intro compact">
-    <p class="eyebrow">ARCHIVE</p>
-    <h1>所有文章</h1>
-    <p>{posts.length} 篇公开记录，按时间倒序排列。</p>
-  </section>
-  <section class="archive-list">
-    {groups.map(([year, yearPosts]) => (
+<BaseLayout title="Archive" description="按年份和月份浏览所有文章。">
+  <Hero title="Archive" variant="archive" showDescription={false} />
+  <section class="archive-list" aria-label="Archive entries">
+    {archiveGroups.map((yearGroup) => (
       <section class="archive-year">
-        <h2>{year}</h2>
-        <ul>
-          {yearPosts.map((post) => (
-            <li>
-              <time datetime={post.data.publishedAt.toISOString()}>{formatDate(post.data.publishedAt)}</time>
-              <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-              <span>{post.data.tags.join(' / ')}</span>
-            </li>
+        <h2>{yearGroup.year}<sup>{yearGroup.count}</sup></h2>
+        <div class="archive-months">
+          {yearGroup.months.map((monthGroup) => (
+            <section class="archive-month">
+              <h3>{monthGroup.name}<sup>{monthGroup.count}</sup></h3>
+              <ul>
+                {monthGroup.posts.map((post) => (
+                  <li>
+                    <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                    <p>
+                      Date: <time datetime={post.data.publishedAt.toISOString()}>{formatArchiveDate(post.data.publishedAt)}</time>
+                      {' | '}Estimated Reading Time: {getReadingTime(post)} min{' | '}Author: {siteConfig.name}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       </section>
     ))}
   </section>

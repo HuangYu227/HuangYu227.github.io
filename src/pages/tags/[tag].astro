@@ -15,13 +15,13 @@ export async function getStaticPaths() {
 const { tag, posts } = Astro.props;
 ---
 
-<BaseLayout title={`标签：${tag}`} description={`所有与 ${tag} 有关的文章。`}>
+<BaseLayout title={`标签：${tag}`} description={`所有与 ${tag} 有关的文章。`} headerTone="dark">
   <section class="page-intro compact">
     <p class="eyebrow">TOPIC</p>
     <h1>#{tag}</h1>
     <p>共 {posts.length} 篇文章。</p>
   </section>
   <section class="tag-post-list">
-    {posts.map((post, index) => <PostCard post={post} index={index} />)}
+    {posts.map((post) => <PostCard post={post} />)}
   </section>
 </BaseLayout>

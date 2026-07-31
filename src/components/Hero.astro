@@ -1,13 +1,24 @@
 ---
 import { siteConfig } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  variant?: 'home' | 'about' | 'archive';
+  showDescription?: boolean;
+}
+
+const {
+  title = siteConfig.hero.title,
+  description = siteConfig.hero.description,
+  variant = 'home',
+  showDescription = true,
+} = Astro.props;
 ---
 
-<section class="hero" aria-labelledby="hero-title">
+<section class:list={['hero', variant === 'about' && 'hero--about', variant === 'archive' && 'hero--archive']} aria-labelledby="hero-title">
   <div class="hero-content">
-    <p class="eyebrow">{siteConfig.hero.eyebrow}</p>
-    <h1 id="hero-title">{siteConfig.hero.title.split('\n').map((line) => <><span>{line}</span><br /></>)}</h1>
-    <p class="hero-description">{siteConfig.hero.description}</p>
-    <a class="hero-link" href="#latest">阅读最新文章 <span aria-hidden="true">↓</span></a>
+    <h1 id="hero-title">{title}</h1>
+    {showDescription && <p class="hero-description">{description}</p>}
   </div>
-  <p class="hero-index" aria-hidden="true">01—∞</p>
 </section>

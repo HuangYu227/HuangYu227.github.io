@@ -1,24 +1,30 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatDate } from '../lib/posts';
+import { siteConfig } from '../config/site';
+import { formatPostDate, getExcerpt } from '../lib/posts';
 
 interface Props {
   post: CollectionEntry<'blog'>;
-  index?: number;
 }
 
-const { post, index } = Astro.props;
+const { post } = Astro.props;
+const plainContent = (post.body ?? '')
+  .replace(/```[\s\S]*?```/g, '')
+  .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+  .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+  .replace(/[#>*_`-]/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+const excerpt = getExcerpt(plainContent, 180);
 ---
 
-<article class="post-card">
-  <div class="post-card-index" aria-hidden="true">{String((index ?? 0) + 1).padStart(2, '0')}</div>
-  <div class="post-card-body">
-    <div class="post-card-meta">
-      <time datetime={post.data.publishedAt.toISOString()}>{formatDate(post.data.publishedAt)}</time>
-      {post.data.tags.slice(0, 2).map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>)}
-    </div>
-    <h2><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
-    <p>{post.data.description}</p>
-    <a class="text-link" href={`/posts/${post.id}/`}>继续阅读 <span aria-hidden="true">↗</span></a>
-  </div>
+<article class="post-preview">
+  <a href={`/posts/${post.id}/`}>
+    <h2 class="post-title">{post.data.title}</h2>
+    <h3 class="post-subtitle">{post.data.description}</h3>
+    <div class="post-content-preview">{excerpt}</div>
+  </a>
+  <p class="post-meta">
+    Posted by {siteConfig.name} on <time datetime={post.data.publishedAt.toISOString()}>{formatPostDate(post.data.publishedAt)}</time>
+  </p>
 </article>

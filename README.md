@@ -62,4 +62,4 @@ npm run preview
 
 本仓库代码采用 [MIT License](LICENSE)。文章和图片除非另有说明，版权归各自作者所有；复用前请确认权限。
 
-页面信息架构受到 [Hux Blog](https://huangxuan.me/) 启发，但本项目的 Astro 组件、CSS、文案和图像均为重新实现，未复制其源码或素材。
+页面信息架构受到 [Hux Blog](https://huangxuan.me/) 启发。

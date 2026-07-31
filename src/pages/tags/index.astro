@@ -1,17 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPublishedPosts, getTags } from '../../lib/posts';
+import { getPublishedPosts, getTagCounts } from '../../lib/posts';
 
-const tags = getTags(await getPublishedPosts());
+const tags = getTagCounts(await getPublishedPosts());
 ---
 
-<BaseLayout title="标签" description="按主题浏览文章。">
+<BaseLayout title="Tags" description="按主题浏览文章。" headerTone="dark">
   <section class="page-intro compact">
-    <p class="eyebrow">TOPICS</p>
-    <h1>标签</h1>
-    <p>从一个主题开始，沿着兴趣继续往下读。</p>
+    <h1 id="tags-title">Tags</h1>
   </section>
-  <nav class="all-tags" aria-label="全部标签">
-    {tags.map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>)}
+  <nav class="all-tags tags-cloud" aria-labelledby="tags-title">
+    {tags.map(([tag, count]) => (
+      <a href={`/tags/${encodeURIComponent(tag)}/`}><span>{tag}</span><sup>{count}</sup></a>
+    ))}
   </nav>
 </BaseLayout>
